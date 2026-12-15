@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+out.md
+
+# Song lyrics are copyrighted: keep them local, don't publish
+examples/*.txt
