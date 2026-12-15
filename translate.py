@@ -63,11 +63,14 @@ The user asked for the brief form: output ONLY the "## English translation" sect
 followed by a short "## Notes" section listing just the corrections that changed the meaning."""
 
 
-def translate(lyrics: str, brief: bool = False) -> str:
+class TranslationRefused(RuntimeError):
+    pass
+
+
+def _open_stream(lyrics: str, brief: bool):
     client = anthropic.Anthropic()
     system = SYSTEM_PROMPT + (BRIEF_SUFFIX if brief else "")
-
-    with client.beta.messages.stream(
+    return client.beta.messages.stream(
         model=MODEL,
         max_tokens=32000,
         thinking={"type": "adaptive"},
@@ -82,16 +85,24 @@ def translate(lyrics: str, brief: bool = False) -> str:
                 "content": f"Translate this Telugu song into English:\n\n<song>\n{lyrics.strip()}\n</song>",
             }
         ],
-    ) as stream:
+    )
+
+
+def translate_stream(lyrics: str, brief: bool = False):
+    """Yield the translation text piece by piece as Claude writes it."""
+    with _open_stream(lyrics, brief) as stream:
+        yield from stream.text_stream
         message = stream.get_final_message()
 
     if message.stop_reason == "refusal":
         reason = message.stop_details.explanation if message.stop_details else "no details"
-        raise RuntimeError(f"The model declined to translate this text: {reason}")
+        raise TranslationRefused(f"The model declined to translate this text: {reason}")
     if message.stop_reason == "max_tokens":
-        print("Warning: output hit the token limit and may be cut off.", file=sys.stderr)
+        yield "\n\n> **Warning:** the output hit the token limit and may be cut off."
 
-    return "".join(block.text for block in message.content if block.type == "text").strip()
+
+def translate(lyrics: str, brief: bool = False) -> str:
+    return "".join(translate_stream(lyrics, brief)).strip()
 
 
 def main() -> None:
@@ -120,8 +131,10 @@ def main() -> None:
             "Create a key at https://platform.claude.com/keys/api-keys, then in PowerShell:\n"
             '    $env:ANTHROPIC_API_KEY = "sk-ant-..."'
         )
+    except TranslationRefused as e:
+        sys.exit(str(e))
     except anthropic.AuthenticationError:
-        sys.exit("Not signed in. Run `ant auth login` or set ANTHROPIC_API_KEY.")
+        sys.exit("Invalid API key. Check ANTHROPIC_API_KEY.")
     except anthropic.RateLimitError:
         sys.exit("Rate limited by the API. Wait a moment and try again.")
     except anthropic.APIStatusError as e:

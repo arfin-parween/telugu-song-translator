@@ -29,7 +29,17 @@ setx ANTHROPIC_API_KEY "sk-ant-..."            # permanent (open a new terminal 
 
 API usage is billed to your Claude Console account (platform.claude.com). That account is separate from a claude.ai subscription and needs its own credits.
 
-## Usage
+## Web UI
+
+```powershell
+python app.py
+```
+
+Open http://127.0.0.1:5000, paste the lyrics and click **Translate** (or press Ctrl+Enter). The translation streams in as Claude writes it. Tick **Translation only** for the short version, and use **Copy** to copy the result as Markdown.
+
+Set `ANTHROPIC_API_KEY` in the same terminal before you start the app.
+
+## Command line
 
 ```bash
 # translate a file and print it
