@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: telugu-song-translator
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One process with threads: keeps the daily counter in one place and lets
+    # several translations stream at once. Long timeout for long songs.
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 300 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: DAILY_LIMIT
+        value: "50"

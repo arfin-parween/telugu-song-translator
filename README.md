@@ -39,6 +39,22 @@ Open http://127.0.0.1:5000, paste the lyrics and click **Translate** (or press C
 
 Set `ANTHROPIC_API_KEY` in the same terminal before you start the app.
 
+## Deploy to Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/arfin-parween/telugu-song-translator)
+
+The button uses [render.yaml](render.yaml). Render will ask for:
+
+| Variable | What to enter |
+|---|---|
+| `ANTHROPIC_API_KEY` | Your Claude API key. Every translation on the site is billed to it. |
+| `APP_PASSWORD` | A password visitors must enter. Share it only with people you want to use the site. |
+| `DAILY_LIMIT` | Most translations allowed per day for the whole site (default 50). |
+
+Notes on the free plan:
+- The site sleeps after about 15 minutes with no visitors, so the first visit after that takes 30–60 seconds to load.
+- The daily counter resets when the site restarts. It's a safety cap, not exact accounting, so also set a monthly spend limit in the Claude Console (platform.claude.com → Settings → Limits).
+
 ## Command line
 
 ```bash
